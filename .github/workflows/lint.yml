@@ -20,6 +20,13 @@ jobs:
         uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
+      - name: 📦 Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('script/requirements_test.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
       - name: 🛠 Install dependencies
         run: pip install -r script/requirements_test.txt
       - name: 🧪 Run tests
@@ -44,11 +51,18 @@ jobs:
         uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
+      - name: 📦 Cache pip dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('script/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
       - name: 🛠 Install dependencies
         run: pip install -r script/requirements.txt
       - name: 🛠 Generate files from template
         run: python script/generate.py ${{ matrix.channels.channel }}
-      - name: 🚀 Run Home Assistant App Lint on ${{ matrix.channels.channel }}
+      - name: 🚀 Run Home Assistant App Linter on ${{ matrix.channels.channel }}
         uses: frenck/action-app-linter@v2.21.1
         with:
           path: "./${{ matrix.channels.folder }}"
